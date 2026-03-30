@@ -1,0 +1,13 @@
+﻿@page
+@model ClientServiceRazor.Features.Users.Pages.List
+@{
+    Layout = "/Pages/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Користувачі";
+}
+<p>Список Користувачів</p>
+<ul>
+@foreach(var u in Model.Users ?? Enumerable.Empty<ClientServiceRazor.Features.Users.Models.User>())
+{
+    <li>@u.Login (@u.Email) - @u.Role?.Name - @u.Status?.Name</li>
+}
+</ul>

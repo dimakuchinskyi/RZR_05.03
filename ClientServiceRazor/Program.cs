@@ -1,5 +1,6 @@
 using ClientServiceRazor.Features.Data;
 using Microsoft.EntityFrameworkCore;
+using ClientServiceRazor.Features.Users.Middleware;
 
 namespace ClientServiceRazor;
 
@@ -51,6 +52,18 @@ public class Program
         builder.Services.AddDbContext<ApplicationDbContext>(options =>
             options.UseNpgsql(connectionString));
 
+        // --- ADDED: caching, session, user service ---
+        builder.Services.AddDistributedMemoryCache();
+        builder.Services.AddSession(options =>
+        {
+            options.IdleTimeout = TimeSpan.FromHours(1);
+            options.Cookie.HttpOnly = true;
+            options.Cookie.IsEssential = true;
+        });
+
+        builder.Services.AddScoped<ClientServiceRazor.Features.Users.Services.UserService>();
+        // --- END ADDED ---
+
         var app = builder.Build();
         
         if (!app.Environment.IsDevelopment())
@@ -62,6 +75,11 @@ public class Program
         app.UseHttpsRedirection();
 
         app.UseRouting();
+
+        // --- ADDED: enable session and auth middleware ---
+        app.UseSession();
+        app.UseAuth();
+        // --- END ADDED ---
 
         app.UseAuthorization();
 
